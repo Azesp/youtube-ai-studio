@@ -1,16 +1,16 @@
 ---
 name: azesp-youtube-ai-studio
-description: Continue project work from verified evidence.
+description: Continue cloud-only YouTube studio delivery from verified evidence.
 ---
 # Purpose
-Cloud-only YouTube content planning, approval and publishing studio
+Owner-managed bilingual content planning, rendering, approval and publishing.
 # End goal
-Deliver the approved product scope.
+Dynamic channels with secure OAuth and human-approved publication at zero additional spend target.
 # Capabilities
-Planned scope: Cloud-only YouTube content planning, approval and publishing studio
+Channel registry, content drafts, approval, cloud rendering, private uploads, approved publication and analytics; all planned until verified.
 # Boundaries
-No implementation before applicable approval; no secrets or unapproved production changes. Codex must not approve or merge PRs.
+No local AI, secrets in source, paid services, unapproved public publishing or child-directed classification bypass. No self-merge. Follow central governance and version suitability.
 # Continuation
-Inspect live issues, PRs and exact-head CI; update status and handover.
+Read architecture, decisions, roadmap, status and handover; reconcile live issues, branches, PRs and exact-head CI. Claim one cohesive task, create local issue before edits, preserve logical commits and record evidence. Continue eligible work after review checkpoint without bypassing gates.
 # Discovery
-Read [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [STATUS.md](STATUS.md), [HANDOVER.md](HANDOVER.md), [ROADMAP.md](ROADMAP.md) and [governance](https://github.com/Azesp/azesp-governance/blob/main/SKILL.md).
+Read [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [ROADMAP.md](ROADMAP.md), [STATUS.md](STATUS.md), [HANDOVER.md](HANDOVER.md) and [central governance](https://github.com/Azesp/azesp-governance/blob/main/SKILL.md).
