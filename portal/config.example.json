@@ -1,5 +1,6 @@
 {
   "supabaseUrl": "https://PROJECT.supabase.co",
   "publicKey": "PUBLIC_PUBLISHABLE_OR_ANON_KEY",
-  "endpoint": "https://PROJECT.supabase.co/functions/v1/youtube-oauth"
+  "endpoint": "https://PROJECT.supabase.co/functions/v1/youtube-oauth",
+  "ownerId": "OWNER_SUPABASE_USER_UUID"
 }
