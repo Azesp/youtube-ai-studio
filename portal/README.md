@@ -1,0 +1,2 @@
+# Connection portal preview
+Dependency-free browser UI; serve via any approved static preview server. Run `node --test portal/registry.test.mjs` on a supported Node release. No tokens, persistence, owner authentication or network calls. Connect is deliberately disabled. Live deployment requires #3 acceptance, owner authentication, server-side encrypted credential storage, exact callback, state/PKCE and independent security review. This preview is not an OAuth implementation.
