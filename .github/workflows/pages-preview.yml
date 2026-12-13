@@ -31,7 +31,7 @@ jobs:
           cp portal/index.html portal/preview.html portal/app.mjs portal/registry.mjs _site/
           cp portal/live.html portal/live.mjs portal/connection.mjs _site/
           cp portal/studio.css _site/
-          cp portal/config.example.json _site/config.example.json
+          cp portal/config.example.json portal/config.json _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

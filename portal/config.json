@@ -1,0 +1,6 @@
+{
+  "supabaseUrl": "https://flkbctstpgsllyvunihm.supabase.co",
+  "publicKey": "sb_publishable_8ThF0OCvQWoCLTUWHpwqTw_Reryf7p3",
+  "endpoint": "https://flkbctstpgsllyvunihm.supabase.co/functions/v1/youtube-oauth",
+  "ownerId": null
+}
