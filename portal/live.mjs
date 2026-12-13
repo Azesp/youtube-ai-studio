@@ -4,11 +4,32 @@ const key="yt-studio-access";
 let token=sessionStorage.getItem(key);
 function render(){login.hidden=!!token;connect.disabled=!token;logout.disabled=!token;}
 async function init(){
- const callback=(()=>{try{return callbackParams(location.href);}finally{history.replaceState(null,"",location.pathname);}})();
+ const incoming=new URL(location.href);history.replaceState(null,"",location.pathname);
+ const loginReturn=incoming.searchParams.get("login_return")==="1";
+ const callback=loginReturn?null:callbackParams(incoming.href);
  const config=await fetch("./config.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();});
  const auth=new URL(config.supabaseUrl);if(auth.protocol!=="https:")throw Error();
  const api=createConnection({endpoint:config.endpoint,apiKey:config.publicKey,accessToken:async()=>token});
- login.addEventListener("submit",async e=>{e.preventDefault();try{const data=new FormData(login);const r=await fetch(new URL("/auth/v1/token?grant_type=password",auth),{method:"POST",headers:{apikey:config.publicKey,"Content-Type":"application/json"},body:JSON.stringify({email:data.get("email"),password:data.get("password")}),redirect:"error"});if(!r.ok)throw Error();const result=await r.json();if(!result.access_token)throw Error();token=result.access_token;sessionStorage.setItem(key,token);status.textContent="Signed in";render();}catch{status.textContent="Sign in failed";}finally{login.reset();}});
+ const loginKey="yt-studio-pkce";
+ const headers={apikey:config.publicKey,"Content-Type":"application/json"};
+ const redirect=new URL(location.pathname,location.origin);redirect.searchParams.set("login_return","1");
+ if(loginReturn){
+  const verifier=sessionStorage.getItem(loginKey);sessionStorage.removeItem(loginKey);
+  const code=incoming.searchParams.get("code");if(!verifier||!code)throw Error("Login rejected");
+  const response=await fetch(new URL("/auth/v1/token?grant_type=pkce",auth),{method:"POST",headers,body:JSON.stringify({auth_code:code,code_verifier:verifier}),redirect:"error"});
+  if(!response.ok)throw Error("Login rejected");
+  const result=await response.json();if(!result.access_token)throw Error("Login rejected");token=result.access_token;sessionStorage.setItem(key,token);
+ }
+ if(token){const response=await fetch(new URL("/auth/v1/user",auth),{headers:{apikey:config.publicKey,Authorization:"Bearer "+token},redirect:"error"});if(!response.ok||(await response.json()).id!==config.ownerId){token=null;sessionStorage.removeItem(key);status.textContent="Owner account required";}}
+ login.disabled=false;
+ login.addEventListener("click",async()=>{try{
+  const verifier=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
+  const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+  const challenge=btoa(String.fromCharCode(...digest)).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+  sessionStorage.setItem(loginKey,verifier);
+  const target=new URL("/auth/v1/authorize",auth);for(const [k,v] of Object.entries({provider:"google",redirect_to:redirect.href,code_challenge:challenge,code_challenge_method:"s256",prompt:"select_account"}))target.searchParams.set(k,v);
+  location.assign(target.href);
+ }catch{status.textContent="Google sign-in unavailable";}});
  connect.addEventListener("click",async()=>{connect.disabled=true;try{location.assign(googleAuthorizationUrl((await api("start")).url));}catch{status.textContent="Connection failed. Sign in again if needed.";render();}});
  logout.addEventListener("click",async()=>{const old=token;token=null;sessionStorage.removeItem(key);render();try{const r=await fetch(new URL("/auth/v1/logout?scope=local",auth),{method:"POST",headers:{apikey:config.publicKey,Authorization:"Bearer "+old},redirect:"error"});if(!r.ok)throw Error();status.textContent="Signed out";}catch{status.textContent="Local session cleared; server sign-out not confirmed.";}});
  render();
