@@ -7,3 +7,5 @@ Latest checkpoint: #3 hosting preflight. After independent acceptance, create YT
 #5: dependency-free portal preview and registry tests. Connect deliberately disabled; no live authorization or deployment. Next: verify tests, independently review PR, resolve #3 hosting and secure integration before implementing real OAuth.
 
 #7: owner approved existing Supabase reuse. Review-only isolated SQL foundation; no live migration. Resolve #3, verify changelog and review server role/owner authentication before deployment. MyTracker unchanged.
+
+#7 superseding checkpoint: owner explicitly approved live schema; migration succeeded and seven post-deployment checks passed. #9 adds pure owner/state contracts; no live OAuth. #3 still gates callback hosting and credentials.
