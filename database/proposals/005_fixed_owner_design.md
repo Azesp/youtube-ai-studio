@@ -1,0 +1,6 @@
+# Fixed owner acceptance gate
+003 and 004 are undeployed proposals and must not be applied as written.
+Replace mutable custom GUC owner authorization with a protected singleton owner binding, provisioned by administrator using the verified owner UUID. Backend receives SELECT only on the binding, no INSERT/UPDATE/DELETE/TRUNCATE or ownership. Policies compare row owner to that binding, not caller-controlled settings. Credential policies must correlate channel ID explicitly.
+Session lookup must use a dedicated non-login, non-superuser function owner with only necessary auth.sessions column access and verified RLS behavior; if this cannot be supported without broadening shared Auth access, stop deployment and redesign. Never use postgres-owned definer as a shortcut.
+Acceptance: disposable two-owner fixtures; verify cross-owner reads/writes denied even after set_config; verify binding immutable, expired and deleted sessions rejected, concurrent state consumption exactly once, effective privileges on every non-studio schema and callable PUBLIC routines audited. Do not revoke shared PUBLIC privileges blindly; if isolation cannot be demonstrated use a separate project or defer deployment.
+No migration or login provisioned by this document.

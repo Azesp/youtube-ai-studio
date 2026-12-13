@@ -10,7 +10,7 @@ export async function buildRuntime({sql,config}) {
  if(raw.length!==32)throw new Error('Invalid key length');
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);raw.fill(0);
  const db=scopedDb(sql,config.owner);
- const authenticate=createAuthenticator({...config,sessionActive:async(owner,session)=>{const rows=await db.query('select youtube_studio.session_active($1::uuid,$2::uuid) as active',[owner,session]);return rows[0]?.active===true;}});
+ const authenticate=createAuthenticator(config);
  const flow=createFlow({...config,store:createStore({db,key,owner:config.owner}),google:googleClient(config)});
  return createHandler({authenticate,flow,origin:config.origin});
 }
