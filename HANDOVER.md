@@ -3,3 +3,5 @@
 Current delivery #1: owner-directed ChatGPT architecture proposal. Review exact PR head and applicable checks; do not self-merge. After acceptance create YT02 local issue and verify official hosting, quota, OAuth and dependency suitability before selecting implementation. Do not ask owner for secrets in chat. Owner action after callback deployment: create OAuth client and authorize each channel. Initial two channels only; third deferred. No live channel connection verified.
 
 Latest checkpoint: #3 hosting preflight. After independent acceptance, create YT03 issue for mocked channel registry and owner-only dashboard contracts. Verify dependency suitability before pins. Separately track static host and rendering feasibility; no production resource creation or secrets until approved. Do not block mocked control-plane work on rendering.
+
+#5: dependency-free portal preview and registry tests. Connect deliberately disabled; no live authorization or deployment. Next: verify tests, independently review PR, resolve #3 hosting and secure integration before implementing real OAuth.
