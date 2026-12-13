@@ -11,3 +11,6 @@
 - YT09 P3: optional additional channels, including FutureDecoded; no hardcoded limit.
 
 Create local issues for each accepted delivery before implementation. No dependency gate bypass or paid infrastructure.
+
+## YT02 continuation
+Conditional control-plane design may proceed after #3 review. YT03 starts with provider-neutral contracts and mocked authorization; actual provider versions and host suitability must be checked before adoption. YT04 requires verified static host, Supabase availability and secure deployment approval. YT07 independently gated on compliant free rendering; do not block YT03 on YT07.
