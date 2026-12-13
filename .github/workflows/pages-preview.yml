@@ -1,0 +1,39 @@
+name: Pages development preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['portal/**', '.github/workflows/pages-preview.yml']
+permissions:
+  contents: read
+concurrency:
+  group: pages-preview
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Prepare development preview
+        run: |
+          mkdir -p _site
+          cp portal/index.html portal/app.mjs portal/registry.mjs _site/
+          cp portal/live.html portal/live.mjs portal/connection.mjs _site/
+          cp portal/config.example.json _site/config.example.json
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment

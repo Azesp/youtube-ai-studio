@@ -15,4 +15,6 @@ jobs:
       - name: Verify runtime
         run: node --version
       - name: Run tests
-        run: node --test oauth/*.test.mjs
+        run: node --test oauth/*.test.mjs portal/*.test.mjs
+      - name: Check portal module syntax
+        run: node --check portal/live.mjs
