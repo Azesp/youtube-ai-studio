@@ -30,6 +30,7 @@ jobs:
           mkdir -p _site
           cp portal/index.html portal/app.mjs portal/registry.mjs _site/
           cp portal/live.html portal/live.mjs portal/connection.mjs _site/
+          cp portal/studio.css _site/
           cp portal/config.example.json _site/config.example.json
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
