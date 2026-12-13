@@ -14,3 +14,6 @@ Draft -> reviewed -> approved immutable revision -> render -> private upload -> 
 
 ## Acceptance tests
 Reject expired/replayed OAuth state, wrong channel, unauthorized access, token leakage, revoked grant, cross-channel job, changed approved revision, missing audience flag, duplicate job, quota exhaustion and unapproved publish. Test successful callback with mocks, then owner-authorized disposable read-only connection. Verify private upload before public publishing. No live tests without applicable approval.
+
+## YT02 boundary
+Control plane and production renderer are independent. Use provider-neutral channel and rendering contracts; mocked OAuth for development. Supabase candidate for control plane only; static hosting and live callback require separate suitability evidence. GitHub Actions only for CI/CD. No production renderer or .NET host selected. Never expose unpublished media through public repository or CI artifacts.
