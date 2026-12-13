@@ -9,3 +9,5 @@ Latest checkpoint: #3 hosting preflight. After independent acceptance, create YT
 #7: owner approved existing Supabase reuse. Review-only isolated SQL foundation; no live migration. Resolve #3, verify changelog and review server role/owner authentication before deployment. MyTracker unchanged.
 
 #7 superseding checkpoint: owner explicitly approved live schema; migration succeeded and seven post-deployment checks passed. #9 adds pure owner/state contracts; no live OAuth. #3 still gates callback hosting and credentials.
+
+#11: review-only storage SQL, atomic consume and encryption helper. Next: execute tests, independent review, least privilege role and callback implementation; no live deployment until approval.
