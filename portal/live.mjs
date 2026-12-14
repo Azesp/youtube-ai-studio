@@ -34,6 +34,23 @@ async function init(){
  }catch{status.textContent="Google sign-in unavailable";}});
  connect.addEventListener("click",async()=>{if(!ownerReady||!connectionEnabled)return;connect.disabled=true;try{location.assign(googleAuthorizationUrl((await api("start")).url));}catch{status.textContent="Connection failed. Sign in again if needed.";render();}});
  logout.addEventListener("click",async()=>{const old=token;token=null;ownerReady=false;sessionStorage.removeItem(key);render();try{const r=await fetch(new URL("/auth/v1/logout?scope=local",auth),{method:"POST",headers:{apikey:config.publicKey,Authorization:"Bearer "+old},redirect:"error"});if(!r.ok)throw Error();status.textContent="Signed out";}catch{status.textContent="Local session cleared; server sign-out not confirmed.";}});
+
+ const form=document.querySelector("#media-form"),load=document.querySelector("#media-load"),save=document.querySelector("#media-save"),mediaStatus=document.querySelector("#media-status");
+ let revision=null,loadedScope=null;
+ const scope=()=>({scope:form.elements.scope.value.toLowerCase(),language:({Default:"default",English:"en",Hindi:"hi"})[form.elements.language.value]});
+ const mediaEnabled=()=>ownerReady&&!!token&&config.mediaEnabled===true&&typeof config.mediaEndpoint==="string";
+ const mediaApi=async(action,fields={})=>{
+ if(!mediaEnabled())throw Error("Unavailable");
+ const endpoint=new URL(config.mediaEndpoint);
+ if(endpoint.protocol!=="https:"||endpoint.origin!==auth.origin)throw Error("Invalid endpoint");
+ const response=await fetch(endpoint,{method:"POST",headers:{apikey:config.publicKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({resource:"settings",action,...scope(),...fields}),redirect:"error",cache:"no-store"});
+ if(!response.ok)throw Error("Request rejected");return response.json();
+ };
+ const invalidate=()=>{revision=null;loadedScope=null;save.disabled=true;};
+ form.elements.scope.addEventListener("change",invalidate);form.elements.language.addEventListener("change",invalidate);
+ load.disabled=!mediaEnabled();
+ load.addEventListener("click",async()=>{invalidate();load.disabled=true;const selected=JSON.stringify(scope());try{const result=await mediaApi("get");if(!mediaEnabled()||selected!==JSON.stringify(scope()))return;const n=Number(result.revision);if(!Number.isSafeInteger(n)||n<0)throw Error();for(const field of ["voice","model","style","fps","durationSeconds"])form.elements[field].value=result.settings[field]??"";revision=n;loadedScope=selected;save.disabled=false;mediaStatus.textContent="Loaded revision "+n;}catch{mediaStatus.textContent="Unable to load configuration.";}finally{load.disabled=!mediaEnabled();}});
+ form.addEventListener("submit",async event=>{event.preventDefault();if(!mediaEnabled()||revision===null||loadedScope!==JSON.stringify(scope()))return;save.disabled=true;try{const settings={};for(const field of ["voice","model","style","fps","durationSeconds"]){const value=form.elements[field].value.trim();if(value)settings[field]=["fps","durationSeconds"].includes(field)?Number(value):value;}const result=await mediaApi("save",{expectedRevision:revision,settings});invalidate();mediaStatus.textContent="Saved revision "+result.revision+". Reload before editing.";}catch{invalidate();mediaStatus.textContent="Save rejected. Reload configuration before retrying.";}});
  render();
  if(callback){if(!ownerReady||!token||!connectionEnabled){status.textContent="Sign in and restart connection.";return;}try{const result=await api("callback",callback);status.textContent="Connected: "+result.title;}catch{status.textContent="Connection failed. Restart authorization.";}}
 }
