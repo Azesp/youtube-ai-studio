@@ -1,0 +1,10 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {eligible,selectProvider} from "./media-policy.mjs";
+const p={id:"test",enabled:true,categories:["voice"],verifiedUntil:100,hardFreeLimitVerified:true,rightsVerified:true,commercialFree:true,remaining:10};
+const j={category:"voice",commercial:true,units:5};
+test("eligible verified free provider",()=>assert.equal(eligible(p,j,1),true));
+test("unknown or exhausted quota fails closed",()=>{for(const remaining of [undefined,NaN,4])assert.equal(eligible({...p,remaining},j,1),false)});
+test("no paid fallback or unknown rights",()=>{for(const patch of [{hardFreeLimitVerified:false},{commercialFree:null},{rightsVerified:false},{verifiedUntil:0}])assert.equal(selectProvider([{...p,...patch}],j,1),null)});
+test("private prototype can use noncommercial provider",()=>assert.equal(eligible({...p,commercialFree:false},{...j,commercial:false},1),true));
+test("category mismatch rejected",()=>assert.equal(eligible(p,{...j,category:"video"},1),false));
