@@ -1,0 +1,11 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {createMediaHandler} from "./media-handler.mjs";
+const origin="https://example.com";
+const req=(body={},o=origin)=>new Request(origin,{method:"POST",headers:{Origin:o},body:JSON.stringify(body)});
+const make=(opts={})=>createMediaHandler({origin,ownerId:"owner",authenticate:async()=>({userId:"owner"}),db:{query:async()=>[]},...opts});
+test("disabled by default",async()=>assert.equal((await make()(req())).status,503));
+test("wrong origin denied",async()=>assert.equal((await make({enabled:true})(req({},"https://other.example"))).status,403));
+test("wrong owner denied",async()=>assert.equal((await make({enabled:true,authenticate:async()=>({userId:"other"})})(req())).status,401));
+test("bounded body",async()=>assert.equal((await make({enabled:true})(req({x:"a".repeat(17000)}))).status,413));
+test("empty settings returned",async()=>assert.deepEqual(await (await make({enabled:true})(req({resource:"settings",action:"get",scope:"global",language:"en"}))).json(),{revision:"0",settings:{}}));
