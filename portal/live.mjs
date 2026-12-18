@@ -23,6 +23,7 @@ async function init(){
   const result=await response.json();if(!result.access_token)throw Error("Login rejected");token=result.access_token;sessionStorage.setItem(key,token);
  }
  if(token){const response=await fetch(new URL("/auth/v1/user",auth),{headers:{apikey:config.publicKey,Authorization:"Bearer "+token},redirect:"error"});const user=response.ok?await response.json():null;ownerReady=!!config.ownerId&&user?.id===config.ownerId;if(!user||(config.ownerId&&!ownerReady)){token=null;sessionStorage.removeItem(key);status.textContent="Owner account required";}else if(!ownerReady){status.textContent="Google sign-in successful. Owner verification pending; channel access disabled.";}else{status.textContent=connectionEnabled?"Owner verified. Connect your channel.":"Owner verified. YouTube backend deployment pending.";}}
+ if(ownerReady&&token){try{const readiness=await api("readiness");connectionEnabled=readiness.ready===true;status.textContent=connectionEnabled?"Owner verified. Connect your channel.":"Owner verified. Backend activation pending.";}catch{connectionEnabled=false;status.textContent="Owner verified. Backend not ready; check server activation.";}}
  login.disabled=false;
  login.addEventListener("click",async()=>{try{
   const verifier=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
