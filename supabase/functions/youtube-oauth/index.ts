@@ -16,6 +16,12 @@ Deno.serve(async req=>{
  const identity=await createAuthenticator(config)(bounded);if(!identity)return reply(401,{error:"Unauthorized"});
  const names=["YT_DATABASE_URL","YT_GOOGLE_CLIENT_ID","YT_GOOGLE_CLIENT_SECRET","YT_REDIRECT_URI","YT_PORTAL_ORIGIN","YT_ENCRYPTION_KEY"];
  if(names.some(n=>!Deno.env.get(n)))return reply(503,{error:"Backend configuration pending"});
+ const body=await bounded.clone().json();
+ if(Deno.env.get("YT_CONNECTION_ENABLED")!=="true")return reply(503,{error:"Backend activation pending"});
+ if(body.action==="readiness"){
+ const sql=postgres(required("YT_DATABASE_URL"),{prepare:false,max:1,ssl:"verify-full",connect_timeout:10,idle_timeout:20});
+ try{const rows=await sql`select owner_id::text as owner from youtube_studio.owner_binding where singleton`;if(rows.length!==1||rows[0].owner!==config.owner)return reply(503,{error:"Backend unavailable"});await buildRuntime({sql,config:{...config,clientId:required("YT_GOOGLE_CLIENT_ID"),clientSecret:required("YT_GOOGLE_CLIENT_SECRET"),redirectUri:required("YT_REDIRECT_URI"),origin:required("YT_PORTAL_ORIGIN"),keyBase64:required("YT_ENCRYPTION_KEY")}});return reply(200,{ready:true});}finally{await sql.end({timeout:1});}
+ }
  if(!handler){
  const sql=postgres(required("YT_DATABASE_URL"),{prepare:false,max:1,ssl:"verify-full",connect_timeout:10,idle_timeout:20});
  handler=await buildRuntime({sql,config:{...config,clientId:required("YT_GOOGLE_CLIENT_ID"),clientSecret:required("YT_GOOGLE_CLIENT_SECRET"),redirectUri:required("YT_REDIRECT_URI"),origin:required("YT_PORTAL_ORIGIN"),keyBase64:required("YT_ENCRYPTION_KEY")}});
